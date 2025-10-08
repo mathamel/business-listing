@@ -4,7 +4,6 @@ services:
     container_name: beautyhub-strapi
     working_dir: /srv/app
     environment:
-      - CI=true
       - NODE_ENV=development
       - HOST=0.0.0.0
       - PORT=1337
@@ -16,20 +15,9 @@ services:
       - strapi-node-modules:/srv/app/node_modules
       - strapi-uploads:/srv/app/public/uploads
     command: >-
-      sh -lc "
-        if [ -f package.json ]; then
-          npm run develop;
-        elif [ -z \"$(ls -A)\" ]; then
-          CI=true npx --yes create-strapi-app@latest /tmp/strapiboot --quickstart --use-npm && \
-          cp -r /tmp/strapiboot/. /srv/app/ && \
-          cd /srv/app && npm install && npm run develop;
-        else
-          echo 'backend/ is not empty and has no package.json; clean it and retry.'; sleep 3600;
-        fi"
+      sh -lc "npm run develop"
     restart: unless-stopped
 
 volumes:
   strapi-node-modules:
   strapi-uploads:
-
-
