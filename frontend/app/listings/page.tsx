@@ -1,0 +1,30 @@
+import Container from "@/components/Container";
+import { apiFetch, buildStrapiQuery } from "@/lib/api";
+
+type Listing = { id:number; attributes:{ title:string; summary?:string; featured?:boolean; slug?:string } };
+async function getListings(): Promise<{ data: Listing[] }> {
+  const query = buildStrapiQuery({ "pagination[pageSize]": 24, sort: "title:asc" });
+  return apiFetch(`/api/listings${query}`);
+}
+
+export default async function ListingsPage() {
+  let listings: Listing[] = [];
+  try { const res = await getListings(); listings = res.data || []; } catch {}
+
+  return (
+    <main className="py-10">
+      <Container>
+        <h1 className="text-2xl font-semibold">All Listings</h1>
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {listings.length === 0 && <p className="text-gray-600">No listings yet.</p>}
+          {listings.map(l => (
+            <article key={l.id} className="rounded-lg border border-black/10 p-4">
+              <h3 className="font-medium">{l.attributes.title}</h3>
+              {l.attributes.summary && <p className="text-sm text-gray-600 mt-1">{l.attributes.summary}</p>}
+            </article>
+          ))}
+        </div>
+      </Container>
+    </main>
+  );
+}

@@ -15,6 +15,7 @@
     "upgrade:dry": "npx @strapi/upgrade latest --dry"
   },
   "dependencies": {
+    "@sindresorhus/slugify": "^2",
     "@strapi/plugin-cloud": "5.26.0",
     "@strapi/plugin-users-permissions": "5.26.0",
     "@strapi/strapi": "5.26.0",
