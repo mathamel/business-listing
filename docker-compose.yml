@@ -15,7 +15,9 @@ services:
       - strapi-node-modules:/srv/app/node_modules
       - strapi-uploads:/srv/app/public/uploads
     command: >-
-      sh -lc "npm run develop"
+      sh -lc "apk add --no-cache python3 make g++ build-base libc6-compat && \
+      npm ci || npm install && \
+      npm run develop"
     restart: unless-stopped
 
 volumes:
