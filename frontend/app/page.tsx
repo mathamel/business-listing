@@ -1,8 +1,11 @@
 import Container from "@/components/Container";
 import ListingCard from "@/components/ListingCard";
+import SearchBar from "@/components/SearchBar";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 
 type Listing = { id:number; attributes?:{ title?:string; summary?:string; featured?:boolean; slug?:string } };
+type Post = { id:number; attributes?:{ title?:string; excerpt?:string } };
+type Faq = { id:number; attributes?:{ question?:string; answer?:string } };
 
 async function getFeatured(): Promise<{ data: Listing[] }> {
   const q = buildStrapiQuery({
@@ -14,31 +17,73 @@ async function getFeatured(): Promise<{ data: Listing[] }> {
   });
   return apiFetch(`/api/listings${q}`);
 }
+async function getNew(): Promise<{ data: Listing[] }> {
+  const q = buildStrapiQuery({
+    "fields[0]": "title",
+    "fields[1]": "summary",
+    "pagination[pageSize]": 6,
+    sort: "createdAt:desc",
+  });
+  return apiFetch(`/api/listings${q}`);
+}
+async function getTrending(): Promise<{ data: Listing[] }> {
+  const q = buildStrapiQuery({
+    "filters[featured][$eq]": true,
+    "fields[0]": "title",
+    "fields[1]": "summary",
+    "pagination[pageSize]": 6,
+    sort: "updatedAt:desc",
+  });
+  return apiFetch(`/api/listings${q}`);
+}
+async function getLatestPosts(): Promise<{ data: Post[] }> {
+  const q = buildStrapiQuery({
+    "fields[0]": "title",
+    "fields[1]": "excerpt",
+    "pagination[pageSize]": 3,
+    sort: "publishedAt:desc",
+  });
+  return apiFetch(`/api/posts${q}`);
+}
+async function getFaqs(): Promise<{ data: Faq[] }> {
+  const q = buildStrapiQuery({
+    "fields[0]": "question",
+    "fields[1]": "answer",
+    sort: "order:asc",
+    "pagination[pageSize]": 6,
+  });
+  return apiFetch(`/api/faqs${q}`);
+}
 export default async function Home() {
   let featured: Listing[] = [];
+  let newest: Listing[] = [];
+  let trending: Listing[] = [];
+  let posts: Post[] = [];
+  let faqs: Faq[] = [];
   try { const res = await getFeatured(); featured = res.data || []; } catch {}
+  try { const res = await getNew(); newest = res.data || []; } catch {}
+  try { const res = await getTrending(); trending = res.data || []; } catch {}
+  try { const res = await getLatestPosts(); posts = res.data || []; } catch {}
+  try { const res = await getFaqs(); faqs = res.data || []; } catch {}
   return (
     <main className="pb-10">
       <Container>
         <section className="text-center py-16 hero-gradient rounded-2xl mt-8">
-          <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight">
-            Discover the best beauty services near you
-          </h1>
-          <p className="mt-4 text-gray-600 max-w-2xl mx-auto">
-            Find salons, clinics, and beauty professionals. Submit your listing to be featured.
+          <div className="max-w-4xl mx-auto">
+
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 max-w-4xl mx-auto text-center">Discover Your Perfect Beauty Experience</h1>
+          <p className="text-xl md:text-2xl text-gray-600 mb-12">
+            Find top-rated salons, hair dressers, and medical aesthetics clinics near you
           </p>
-          <div className="mt-8 flex items-center justify-center gap-3">
-            <a href="/listings" className="inline-flex items-center rounded-md bg-gradient-to-r from-fuchsia-500 to-blue-500 text-white px-4 py-2 hover:opacity-90">
-              Explore Listings
-            </a>
-            <a href="/submit" className="inline-flex items-center rounded-md border border-black/10 px-4 py-2 hover:bg-gray-50">
-              Submit a Listing
-            </a>
+          <div className="mt-8">
+            <SearchBar />
           </div>
+          </div>
+        
         </section>
 
         <section className="mt-16">
-          <h2 className="text-xl font-semibold">Featured</h2>
+          <h2 className="text-3xl font-bold">Featured</h2>
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {featured.length === 0 && <p className="text-gray-600">No featured items yet.</p>}
             {featured.map((l) => {
@@ -52,7 +97,70 @@ export default async function Home() {
             })}
           </div>
         </section>
+
+        <section className="mt-16">
+          <h2 className="text-3xl font-bold">New Listings</h2>
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {newest.map((l) => {
+              const title = (l as any)?.attributes?.title ?? (l as any)?.title ?? "Untitled";
+              const summary = (l as any)?.attributes?.summary ?? (l as any)?.summary ?? "";
+              return (
+                <div key={l.id} className="card rounded-xl">
+                  <ListingCard title={title} summary={summary} />
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="text-3xl font-bold">Trending Listings</h2>
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {trending.map((l) => {
+              const title = (l as any)?.attributes?.title ?? (l as any)?.title ?? "Untitled";
+              const summary = (l as any)?.attributes?.summary ?? (l as any)?.summary ?? "";
+              return (
+                <div key={l.id} className="card rounded-xl">
+                  <ListingCard title={title} summary={summary} />
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="text-3xl font-bold">Latest from Blog</h2>
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {posts.map((p) => {
+              const title = (p as any)?.attributes?.title ?? (p as any)?.title ?? "Untitled";
+              const excerpt = (p as any)?.attributes?.excerpt ?? (p as any)?.excerpt ?? "";
+              return (
+                <article key={p.id} className="card rounded-xl border border-black/10 p-4">
+                  <h3 className="font-medium">{title}</h3>
+                  {excerpt && <p className="text-sm text-gray-600 mt-1">{excerpt}</p>}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="text-3xl font-bold">Frequently Asked Questions</h2>
+          <div className="mt-6 divide-y divide-black/10">
+            {faqs.map((f) => {
+              const q = (f as any)?.attributes?.question ?? (f as any)?.question ?? "";
+              const a = (f as any)?.attributes?.answer ?? (f as any)?.answer ?? "";
+              return (
+                <details key={f.id} className="py-4">
+                  <summary className="cursor-pointer font-medium">{q}</summary>
+                  {a && <p className="mt-2 text-gray-700">{a}</p>}
+                </details>
+              );
+            })}
+          </div>
+        </section>
       </Container>
+      <div className="h-24" />
     </main>
   );
 }
