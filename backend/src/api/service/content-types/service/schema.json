@@ -1,0 +1,13 @@
+{
+  "kind": "collectionType",
+  "collectionName": "services",
+  "info": { "singularName": "service", "pluralName": "services", "displayName": "Service" },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "slug": { "type": "uid", "targetField": "name", "required": true },
+    "listings": { "type": "relation", "relation": "manyToMany", "target": "api::listing.listing", "mappedBy": "services" }
+  }
+}
+
+

@@ -14,6 +14,8 @@
       "featured": { "type": "boolean", "default": false },
       "moderationStatus": { "type": "enumeration", "enum": ["pending","approved","rejected"], "default": "pending" },
       "category": { "type": "relation", "relation": "manyToOne", "target": "api::category.category" },
+      "businessType": { "type": "relation", "relation": "manyToOne", "target": "api::business-type.business-type" },
+      "services": { "type": "relation", "relation": "manyToMany", "target": "api::service.service", "inversedBy": "listings" },
       "tags": { "type": "relation", "relation": "manyToMany", "target": "api::tag.tag", "inversedBy": "listings" }
     }
   }

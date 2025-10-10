@@ -24,6 +24,26 @@ async function ensureTag(name: string) {
   });
 }
 
+async function ensureBusinessType(name: string) {
+  const slug = slugify(name);
+  const existing = await strapi.entityService.findMany("api::business-type.business-type", {
+    filters: { slug },
+    limit: 1,
+  });
+  if (Array.isArray(existing) && existing.length > 0) return existing[0];
+  return strapi.entityService.create("api::business-type.business-type", { data: { name, slug } });
+}
+
+async function ensureService(name: string) {
+  const slug = slugify(name);
+  const existing = await strapi.entityService.findMany("api::service.service", {
+    filters: { slug },
+    limit: 1,
+  });
+  if (Array.isArray(existing) && existing.length > 0) return existing[0];
+  return strapi.entityService.create("api::service.service", { data: { name, slug } });
+}
+
 type ID = string | number;
 
 async function ensureListing(
@@ -95,27 +115,47 @@ export default async function seed() {
   const tagLuxury = await ensureTag("Luxury");
   const tagBudget = await ensureTag("Budget");
 
+  // taxonomies business types & services
+  const btBeauty = await ensureBusinessType("Beauty Salons");
+  const btHair = await ensureBusinessType("Hair Dressers");
+  const btMedical = await ensureBusinessType("Medical Aesthetics");
+
+  const svcBotox = await ensureService("Botox");
+  const svcFillers = await ensureService("Dermal Fillers");
+  const svcLaser = await ensureService("Laser Hair Removal");
+
   // listings
-  await ensureListing("Glow Studio", {
+  const glow = await ensureListing("Glow Studio", {
     summary: "Premium skincare clinic with facials and peels.",
     imageUrl: "https://images.unsplash.com/photo-1595872018818-97555653a011?w=1200&auto=format&fit=crop&q=60",
     categoryId: catSkincare.id,
     tagIds: [tagLuxury.id],
     featured: true,
   });
-  await ensureListing("Urban Cuts", {
+  const urban = await ensureListing("Urban Cuts", {
     summary: "Trendy hair salon for all styles.",
     imageUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&auto=format&fit=crop&q=60",
     categoryId: catHair.id,
     tagIds: [tagBudget.id],
     featured: true,
   });
-  await ensureListing("Polish Bar", {
+  const polish = await ensureListing("Polish Bar", {
     summary: "Nail art and gel manicures.",
     imageUrl: "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=1200&auto=format&fit=crop&q=60",
     categoryId: catNails.id,
     tagIds: [tagVegan.id],
     featured: false,
+  });
+
+  // Connect business types and services
+  await strapi.entityService.update("api::listing.listing", glow.id, {
+    data: { businessType: (btMedical.id as any), services: ([svcBotox.id, svcFillers.id] as any) },
+  });
+  await strapi.entityService.update("api::listing.listing", urban.id, {
+    data: { businessType: (btHair.id as any), services: ([svcLaser.id] as any) },
+  });
+  await strapi.entityService.update("api::listing.listing", polish.id, {
+    data: { businessType: (btBeauty.id as any), services: ([svcLaser.id] as any) },
   });
 
   // posts
