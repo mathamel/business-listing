@@ -13,6 +13,7 @@ type Props = {
   featuredImage?: any;
   featuredImageUrl?: string;
   category?: string;
+  businessTypeName?: string;
   rating?: number;
   location?: string;
   hours?: string;
@@ -28,6 +29,7 @@ export default function ListingCard({
   featuredImage,
   featuredImageUrl,
   category,
+  businessTypeName,
   rating,
   location,
   hours,
@@ -64,10 +66,10 @@ export default function ListingCard({
         )}
       </div>
       <div className="p-5">
-        {category && (
+        {(businessTypeName || category) && (
           <div className="mb-2">
             <span className="text-xs font-medium text-purple-700 bg-purple-100 px-3 py-1 rounded-full">
-              {category}
+              {businessTypeName || category}
             </span>
           </div>
         )}

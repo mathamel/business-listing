@@ -7,22 +7,27 @@ type Listing = { id:number; attributes?:{ title?:string; summary?:string; featur
 type Post = { id:number; attributes?:{ title?:string; excerpt?:string } };
 type Faq = { id:number; attributes?:{ question?:string; answer?:string } };
 
-async function getFeatured(): Promise<{ data: Listing[] }> {
-  const q = buildStrapiQuery({
+function getFeaturedQuery() {
+  return buildStrapiQuery({
     "filters[featured][$eq]": true,
-    "fields[0]": "title",
-    "fields[1]": "summary",
-    populate: "*",
+    "populate[businessType][fields][0]": "name",
+    "populate[featuredImage][fields][0]": "url",
     "pagination[pageSize]": 6,
     sort: "title:asc",
   });
-  return apiFetch(`/api/listings${q}`);
+}
+function getAnyListingsQuery() {
+  return buildStrapiQuery({
+    "populate[businessType][fields][0]": "name",
+    "populate[featuredImage][fields][0]": "url",
+    "pagination[pageSize]": 6,
+    sort: "createdAt:desc",
+  });
 }
 async function getNew(): Promise<{ data: Listing[] }> {
   const q = buildStrapiQuery({
-    "fields[0]": "title",
-    "fields[1]": "summary",
-    populate: "*",
+    "populate[businessType][fields][0]": "name",
+    "populate[featuredImage][fields][0]": "url",
     "pagination[pageSize]": 6,
     sort: "createdAt:desc",
   });
@@ -31,9 +36,8 @@ async function getNew(): Promise<{ data: Listing[] }> {
 async function getTrending(): Promise<{ data: Listing[] }> {
   const q = buildStrapiQuery({
     "filters[featured][$eq]": true,
-    "fields[0]": "title",
-    "fields[1]": "summary",
-    populate: "*",
+    "populate[businessType][fields][0]": "name",
+    "populate[featuredImage][fields][0]": "url",
     "pagination[pageSize]": 6,
     sort: "updatedAt:desc",
   });
@@ -63,7 +67,33 @@ export default async function Home() {
   let trending: Listing[] = [];
   let posts: Post[] = [];
   let faqs: Faq[] = [];
-  try { const res = await getFeatured(); featured = res.data || []; } catch {}
+  let debug: { featuredUrl?: string; fallbackUrl?: string; } = {};
+  try {
+    const q = getFeaturedQuery();
+    const url = `/api/listings${q}`;
+    debug.featuredUrl = url;
+    const resp = await apiFetch<{ data: Listing[] }>(url);
+    featured = resp.data || [];
+    // eslint-disable-next-line no-console
+    console.log("FEATURED_COUNT", featured.length, url);
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.error("FEATURED_ERROR", e);
+  }
+  if (!featured || featured.length === 0) {
+    try {
+      const q = getAnyListingsQuery();
+      const url = `/api/listings${q}`;
+      debug.fallbackUrl = url;
+      const resp = await apiFetch<{ data: Listing[] }>(url);
+      featured = resp.data || [];
+      // eslint-disable-next-line no-console
+      console.log("FALLBACK_COUNT", featured.length, url);
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.error("FALLBACK_ERROR", e);
+    }
+  }
   try { const res = await getNew(); newest = res.data || []; } catch {}
   try { const res = await getTrending(); trending = res.data || []; } catch {}
   try { const res = await getLatestPosts(); posts = res.data || []; } catch {}
@@ -86,6 +116,16 @@ export default async function Home() {
         </section>
 
         <section className="mt-16">
+          {featured.length === 0 && (
+            <div className="rounded-md border border-black/10 p-3 text-sm text-gray-700">
+              <div className="font-semibold mb-1">Debug</div>
+              <div>Featured URL: {(process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337") + (debug.featuredUrl || "")}</div>
+              {debug.fallbackUrl && (
+                <div>Fallback URL: {(process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337") + debug.fallbackUrl}</div>
+              )}
+              <div>No results from API; check the links above return data.</div>
+            </div>
+          )}
           <h2 className="text-3xl font-bold">Featured</h2>
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {featured.length === 0 && <p className="text-gray-600">No featured items yet.</p>}
@@ -98,9 +138,10 @@ export default async function Home() {
               const imageUrl = media
                 ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
                 : fallback;
+              const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} />
                 </div>
               );
             })}
@@ -119,9 +160,10 @@ export default async function Home() {
               const imageUrl = media
                 ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
                 : fallback;
+              const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} />
                 </div>
               );
             })}
@@ -140,9 +182,10 @@ export default async function Home() {
               const imageUrl = media
                 ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
                 : fallback;
+              const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} />
                 </div>
               );
             })}
