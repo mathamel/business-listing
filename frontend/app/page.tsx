@@ -12,6 +12,7 @@ async function getFeatured(): Promise<{ data: Listing[] }> {
     "filters[featured][$eq]": true,
     "fields[0]": "title",
     "fields[1]": "summary",
+    populate: "*",
     "pagination[pageSize]": 6,
     sort: "title:asc",
   });
@@ -21,6 +22,7 @@ async function getNew(): Promise<{ data: Listing[] }> {
   const q = buildStrapiQuery({
     "fields[0]": "title",
     "fields[1]": "summary",
+    populate: "*",
     "pagination[pageSize]": 6,
     sort: "createdAt:desc",
   });
@@ -31,6 +33,7 @@ async function getTrending(): Promise<{ data: Listing[] }> {
     "filters[featured][$eq]": true,
     "fields[0]": "title",
     "fields[1]": "summary",
+    populate: "*",
     "pagination[pageSize]": 6,
     sort: "updatedAt:desc",
   });
@@ -89,9 +92,15 @@ export default async function Home() {
             {featured.map((l) => {
               const title = (l as any)?.attributes?.title ?? (l as any)?.title ?? "Untitled";
               const summary = (l as any)?.attributes?.summary ?? (l as any)?.summary ?? "";
+              const mediaAttr = (l as any)?.attributes?.featuredImage?.data?.attributes;
+              const media = mediaAttr?.formats?.medium?.url || mediaAttr?.url;
+              const fallback = (l as any)?.attributes?.imageUrl ?? (l as any)?.imageUrl;
+              const imageUrl = media
+                ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
+                : fallback;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} />
                 </div>
               );
             })}
@@ -104,9 +113,15 @@ export default async function Home() {
             {newest.map((l) => {
               const title = (l as any)?.attributes?.title ?? (l as any)?.title ?? "Untitled";
               const summary = (l as any)?.attributes?.summary ?? (l as any)?.summary ?? "";
+              const mediaAttr = (l as any)?.attributes?.featuredImage?.data?.attributes;
+              const media = mediaAttr?.formats?.medium?.url || mediaAttr?.url;
+              const fallback = (l as any)?.attributes?.imageUrl ?? (l as any)?.imageUrl;
+              const imageUrl = media
+                ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
+                : fallback;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} />
                 </div>
               );
             })}
@@ -119,9 +134,15 @@ export default async function Home() {
             {trending.map((l) => {
               const title = (l as any)?.attributes?.title ?? (l as any)?.title ?? "Untitled";
               const summary = (l as any)?.attributes?.summary ?? (l as any)?.summary ?? "";
+              const mediaAttr = (l as any)?.attributes?.featuredImage?.data?.attributes;
+              const media = mediaAttr?.formats?.medium?.url || mediaAttr?.url;
+              const fallback = (l as any)?.attributes?.imageUrl ?? (l as any)?.imageUrl;
+              const imageUrl = media
+                ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
+                : fallback;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} />
                 </div>
               );
             })}

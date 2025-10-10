@@ -28,7 +28,7 @@ type ID = string | number;
 
 async function ensureListing(
   title: string,
-  opts: { summary?: string; categoryId?: ID; tagIds?: ID[]; featured?: boolean }
+  opts: { summary?: string; categoryId?: ID; tagIds?: ID[]; featured?: boolean; imageUrl?: string }
 ) {
   const slug = slugify(title);
   const existing = await strapi.entityService.findMany("api::listing.listing", {
@@ -41,7 +41,8 @@ async function ensureListing(
       title,
       slug,
       summary: opts.summary || "",
-      status: "approved",
+      imageUrl: opts.imageUrl,
+      moderationStatus: "approved",
       featured: Boolean(opts.featured),
       // Strapi v5 accepts IDs directly for relations in entityService.create
       category: opts.categoryId !== undefined ? (opts.categoryId as any) : undefined,
@@ -97,18 +98,21 @@ export default async function seed() {
   // listings
   await ensureListing("Glow Studio", {
     summary: "Premium skincare clinic with facials and peels.",
+    imageUrl: "https://images.unsplash.com/photo-1595872018818-97555653a011?w=1200&auto=format&fit=crop&q=60",
     categoryId: catSkincare.id,
     tagIds: [tagLuxury.id],
     featured: true,
   });
   await ensureListing("Urban Cuts", {
     summary: "Trendy hair salon for all styles.",
+    imageUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&auto=format&fit=crop&q=60",
     categoryId: catHair.id,
     tagIds: [tagBudget.id],
     featured: true,
   });
   await ensureListing("Polish Bar", {
     summary: "Nail art and gel manicures.",
+    imageUrl: "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=1200&auto=format&fit=crop&q=60",
     categoryId: catNails.id,
     tagIds: [tagVegan.id],
     featured: false,
