@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   MapPinIcon,
   ClockIcon,
@@ -106,19 +107,16 @@ export default function ListingCard({
         </div>
 
         {href && (
-          <a
-            href={href}
-            className="mt-4 inline-flex w-full items-center justify-center rounded-md bg-gradient-to-r from-fuchsia-500 to-pink-600 text-white py-2 font-medium hover:opacity-90"
-          >
+          <div className="mt-4 inline-flex w-full items-center justify-center rounded-md bg-gradient-to-r from-fuchsia-500 to-pink-600 text-white py-2 font-medium hover:opacity-90">
             View Details
-          </a>
+          </div>
         )}
       </div>
     </div>
   );
 
   return href ? (
-    <a href={href} className="block">{CardInner}</a>
+    <Link href={href} className="block">{CardInner}</Link>
   ) : (
     <div>{CardInner}</div>
   );

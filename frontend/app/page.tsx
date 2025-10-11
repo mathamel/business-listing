@@ -131,6 +131,7 @@ export default async function Home() {
             {featured.map((l) => {
               const title = (l as any)?.attributes?.title ?? (l as any)?.title ?? "Untitled";
               const summary = (l as any)?.attributes?.summary ?? (l as any)?.summary ?? "";
+              const slug = (l as any)?.attributes?.slug ?? (l as any)?.slug ?? title.toLowerCase().replace(/\s+/g, '-');
               const mediaAttr = (l as any)?.attributes?.featuredImage?.data?.attributes;
               const media = mediaAttr?.formats?.medium?.url || mediaAttr?.url;
               const fallback = (l as any)?.attributes?.imageUrl ?? (l as any)?.imageUrl;
@@ -140,7 +141,7 @@ export default async function Home() {
               const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} href={`/listings/${encodeURIComponent(slug)}`} />
                 </div>
               );
             })}
@@ -153,6 +154,7 @@ export default async function Home() {
             {newest.map((l) => {
               const title = (l as any)?.attributes?.title ?? (l as any)?.title ?? "Untitled";
               const summary = (l as any)?.attributes?.summary ?? (l as any)?.summary ?? "";
+              const slug = (l as any)?.attributes?.slug ?? (l as any)?.slug ?? title.toLowerCase().replace(/\s+/g, '-');
               const mediaAttr = (l as any)?.attributes?.featuredImage?.data?.attributes;
               const media = mediaAttr?.formats?.medium?.url || mediaAttr?.url;
               const fallback = (l as any)?.attributes?.imageUrl ?? (l as any)?.imageUrl;
@@ -162,7 +164,7 @@ export default async function Home() {
               const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} href={`/listings/${encodeURIComponent(slug)}`} />
                 </div>
               );
             })}
@@ -175,6 +177,7 @@ export default async function Home() {
             {trending.map((l) => {
               const title = (l as any)?.attributes?.title ?? (l as any)?.title ?? "Untitled";
               const summary = (l as any)?.attributes?.summary ?? (l as any)?.summary ?? "";
+              const slug = (l as any)?.attributes?.slug ?? (l as any)?.slug ?? title.toLowerCase().replace(/\s+/g, '-');
               const mediaAttr = (l as any)?.attributes?.featuredImage?.data?.attributes;
               const media = mediaAttr?.formats?.medium?.url || mediaAttr?.url;
               const fallback = (l as any)?.attributes?.imageUrl ?? (l as any)?.imageUrl;
@@ -184,7 +187,7 @@ export default async function Home() {
               const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} href={`/listings/${encodeURIComponent(slug)}`} />
                 </div>
               );
             })}
