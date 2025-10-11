@@ -499,7 +499,15 @@ export interface ApiFaqFaq extends Struct.CollectionTypeSchema {
     singularName: 'faq';
   };
   options: {
-    draftAndPublish: false;
+    draftAndPublish: true;
+  };
+  pluginOptions: {
+    'content-api': {
+      visible: true;
+    };
+    'content-manager': {
+      visible: true;
+    };
   };
   attributes: {
     answer: Schema.Attribute.Text & Schema.Attribute.Required;

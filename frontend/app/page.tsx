@@ -209,15 +209,25 @@ export default async function Home() {
         </section>
 
         <section className="mt-16">
-          <h2 className="text-3xl font-bold">Frequently Asked Questions</h2>
-          <div className="mt-6 divide-y divide-black/10">
-            {faqs.map((f) => {
+          <h2 className="text-4xl md:text-5xl font-bold ">Frequently Asked Questions</h2>
+          <p className="text-center text-gray-600 mt-2">Everything you need to know about our directory</p>
+          <div className="mt-8 space-y-4">
+            {faqs.map((f, i) => {
               const q = (f as any)?.attributes?.question ?? (f as any)?.question ?? "";
               const a = (f as any)?.attributes?.answer ?? (f as any)?.answer ?? "";
               return (
-                <details key={f.id} className="py-4">
-                  <summary className="cursor-pointer font-medium">{q}</summary>
-                  {a && <p className="mt-2 text-gray-700">{a}</p>}
+                <details key={f.id} className="group bg-white rounded-2xl shadow-sm border border-black/5 overflow-hidden" open={i === 0}>
+                  <summary className="flex items-center justify-between px-5 py-4 cursor-pointer select-none">
+                    <span className="font-semibold text-gray-800">{q}</span>
+                    <svg className="w-5 h-5 text-purple-600 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </summary>
+                  {a && (
+                    <div className="px-5 pb-5 pt-0 text-gray-700">
+                      <p>{a}</p>
+                    </div>
+                  )}
                 </details>
               );
             })}
