@@ -1,5 +1,4 @@
 import Container from "@/components/Container";
-import SearchBar from "@/components/SearchBar";
 import ListingCard from "@/components/ListingCard";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 
@@ -33,9 +32,6 @@ export default async function ListingsPage({ searchParams }: { searchParams?: { 
   return (
     <main className="py-10">
       <Container>
-        <div className="hero-gradient rounded-2xl p-6 mb-6">
-          <SearchBar />
-        </div>
         <h1 className="text-2xl font-semibold">{search ? `Results for "${search}"` : "All Listings"}</h1>
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {listings.length === 0 && <p className="text-gray-600">No listings found.</p>}

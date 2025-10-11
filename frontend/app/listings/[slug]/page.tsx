@@ -1,5 +1,4 @@
 import Container from "@/components/Container";
-import SearchBar from "@/components/SearchBar";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
@@ -49,9 +48,6 @@ export default async function ListingPage({ params }: { params: { slug: string }
   return (
     <main className="py-10">
       <Container>
-        <div className="hero-gradient rounded-2xl p-6 mb-6">
-          <SearchBar />
-        </div>
         {/* Header */}
         <section>
           {businessType && (
