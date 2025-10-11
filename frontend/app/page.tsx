@@ -45,8 +45,7 @@ async function getTrending(): Promise<{ data: Listing[] }> {
 }
 async function getLatestPosts(): Promise<{ data: Post[] }> {
   const q = buildStrapiQuery({
-    "fields[0]": "title",
-    "fields[1]": "excerpt",
+    "populate[featuredImage][fields][0]": "url",
     "pagination[pageSize]": 3,
     sort: "publishedAt:desc",
   });
@@ -193,16 +192,33 @@ export default async function Home() {
         </section>
 
         <section className="mt-16">
-          <h2 className="text-3xl font-bold">Latest from Blog</h2>
+          <h2 className="text-3xl font-bold">Latest Posts</h2>
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {posts.map((p) => {
               const title = (p as any)?.attributes?.title ?? (p as any)?.title ?? "Untitled";
               const excerpt = (p as any)?.attributes?.excerpt ?? (p as any)?.excerpt ?? "";
+              const publishedAt = (p as any)?.attributes?.publishedAt ?? (p as any)?.publishedAt ?? null;
+              const mediaAttr =
+                (p as any)?.attributes?.featuredImage?.data?.attributes ||
+                (p as any)?.attributes?.featuredImage ||
+                (p as any)?.featuredImage?.data?.attributes ||
+                (p as any)?.featuredImage;
+              const mediaUrl = mediaAttr?.url || mediaAttr?.formats?.medium?.url || mediaAttr?.formats?.small?.url;
+              const imageUrl = mediaUrl ? (mediaUrl.startsWith("http") ? mediaUrl : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${mediaUrl}`) : undefined;
               return (
-                <article key={p.id} className="card rounded-xl border border-black/10 p-4">
-                  <h3 className="font-medium">{title}</h3>
-                  {excerpt && <p className="text-sm text-gray-600 mt-1">{excerpt}</p>}
-                </article>
+                <article key={p.id} className="card rounded-xl border border-black/10 overflow-hidden">
+                  {imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={imageUrl} alt={title} className="w-full h-44 object-cover" />
+                  )}
+                  <div className="p-4">
+                    <h3 className="font-medium">{title}</h3>
+                    {publishedAt && (
+                      <p className="text-xs text-gray-500 mt-1">{new Date(publishedAt).toLocaleDateString()}</p>
+                    )}
+                    {excerpt && <p className="text-sm text-gray-600 mt-2 line-clamp-3">{excerpt}</p>}
+                  </div>
+              </article>
               );
             })}
           </div>
