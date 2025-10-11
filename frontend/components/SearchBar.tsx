@@ -1,19 +1,77 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+type Option = { label: string; value: string };
 
 export default function SearchBar() {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [typeOptions, setTypeOptions] = useState<Option[]>([]);
+  const [selectedType, setSelectedType] = useState<Option | null>(null);
+  const [open, setOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    async function loadTypes() {
+      try {
+        const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337";
+        const url = `${base}/api/business-types?fields[0]=name&fields[1]=slug&pagination[pageSize]=100`;
+        const res = await fetch(url, { cache: "no-store" });
+        const json = await res.json();
+        const opts: Option[] = (json?.data || []).map((t: any) => ({
+          label: t.attributes?.name || t.name,
+          value: t.attributes?.slug || t.slug,
+        }));
+        setTypeOptions(opts);
+      } catch {}
+    }
+    loadTypes();
+  }, []);
+
+  useEffect(() => {
+    function onClickOutside(e: MouseEvent) {
+      if (!dropdownRef.current) return;
+      if (!dropdownRef.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const q = query.trim();
-    router.push(q ? `/listings?search=${encodeURIComponent(q)}` : "/listings");
+    const params = new URLSearchParams();
+    if (q) params.set("search", q);
+    if (selectedType?.value) params.set("type", selectedType.value);
+    const qs = params.toString();
+    router.push(qs ? `/listings?${qs}` : "/listings");
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
+    <form onSubmit={onSubmit} className="flex flex-col sm:flex-row gap-3 max-w-3xl mx-auto">
+      {/* Type dropdown */}
+      <div className="relative" ref={dropdownRef}>
+        <button type="button" onClick={() => setOpen((v) => !v)} className="w-56 text-left px-4 py-3 rounded-full border border-black/10 bg-white/90 backdrop-blur hover:bg-white">
+          {selectedType ? selectedType.label : "All business types"}
+        </button>
+        {open && (
+          <div className="absolute left-0 mt-2 w-72 max-h-72 overflow-auto rounded-2xl border border-black/10 bg-white shadow-lg z-20">
+            <button type="button" className="w-full text-left px-4 py-2 hover:bg-gray-50" onClick={() => { setSelectedType(null); setOpen(false); }}>
+              All business types
+            </button>
+            <div className="divide-y divide-black/5">
+              {typeOptions.map((opt) => (
+                <button key={opt.value} type="button" className="w-full text-left px-4 py-2 hover:bg-gray-50" onClick={() => { setSelectedType(opt); setOpen(false); }}>
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Query input */}
       <div className="flex-1 relative">
         <input
           aria-label="Search listings"

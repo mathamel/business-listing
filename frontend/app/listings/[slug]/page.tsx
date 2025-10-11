@@ -1,4 +1,5 @@
 import Container from "@/components/Container";
+import SearchBar from "@/components/SearchBar";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,6 +8,7 @@ async function getListingBySlug(slug: string) {
   const q = buildStrapiQuery({
     "filters[slug][$eq]": slug,
     "populate[businessType][fields][0]": "name",
+    "populate[businessType][fields][1]": "slug",
     "populate[services][fields][0]": "name",
     "populate[featuredImage][fields][0]": "url",
     "fields[0]": "title",
@@ -35,6 +37,7 @@ export default async function ListingPage({ params }: { params: { slug: string }
   const title = a.title || "Untitled";
   const summary = a.summary || "";
   const businessType = a.businessType?.data?.attributes?.name || a.businessType?.name || undefined;
+  const businessTypeSlug = a.businessType?.data?.attributes?.slug || a.businessType?.slug || undefined;
   const services = (a.services?.data || a.services || []).map((s: any) => s.attributes?.name || s.name).filter(Boolean);
   const featuredImage = a.featuredImage?.data?.attributes || a.featuredImage;
   const imgUrl = featuredImage?.formats?.large?.url || featuredImage?.formats?.medium?.url || featuredImage?.url;
@@ -44,12 +47,28 @@ export default async function ListingPage({ params }: { params: { slug: string }
   const shareUrl = `${siteBase}/listings/${encodeURIComponent(slug)}`;
 
   return (
-    <main className="pb-16">
+    <main className="py-10">
       <Container>
+        <div className="hero-gradient rounded-2xl p-6 mb-6">
+          <SearchBar />
+        </div>
         {/* Header */}
-        <section className="mt-8">
+        <section>
           {businessType && (
-            <div className="mb-2"><span className="text-sm font-medium text-purple-600 bg-purple-100 px-3 py-1 rounded-full">{businessType}</span></div>
+            <div className="mb-2">
+              {businessTypeSlug ? (
+                <Link href={`/types/${encodeURIComponent(businessTypeSlug)}`} className="text-xs font-medium text-purple-600 bg-purple-100 px-3 py-1 rounded-full hover:bg-purple-200">{businessType}</Link>
+              ) : (
+                <span className="text-xs font-medium text-purple-600 bg-purple-100 px-3 py-1 rounded-full">{businessType}</span>
+              )}
+            </div>
+          )}
+          {a.category?.data?.attributes?.name && (
+            <div className="mb-2">
+              <Link href={`/categories/${encodeURIComponent(a.category?.data?.attributes?.slug || a.category?.slug || "")}`} className="text-xs font-medium text-purple-700 bg-purple-100 px-3 py-1 rounded-full hover:bg-purple-200">
+                {a.category?.data?.attributes?.name || a.category?.name}
+              </Link>
+            </div>
           )}
           <h1 className="text-4xl md:text-5xl font-bold ">{title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-gray-600">

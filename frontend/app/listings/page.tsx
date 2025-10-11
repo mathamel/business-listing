@@ -1,35 +1,57 @@
 import Container from "@/components/Container";
+import SearchBar from "@/components/SearchBar";
+import ListingCard from "@/components/ListingCard";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 
 type Listing = { id:number; attributes?:{ title?:string; summary?:string; featured?:boolean; slug?:string } };
-async function getListings(): Promise<{ data: Listing[] }> {
-  const query = buildStrapiQuery({
-    "fields[0]": "title",
-    "fields[1]": "summary",
+async function getListings(search?: string, type?: string): Promise<{ data: Listing[] }> {
+  const params: Record<string, unknown> = {
+    "populate[businessType][fields][0]": "name",
+    "populate[category][fields][0]": "name",
+    "populate[category][fields][1]": "slug",
+    "populate[featuredImage][fields][0]": "url",
     "pagination[pageSize]": 24,
-    sort: "title:asc",
-  });
+    sort: "createdAt:desc",
+  };
+  if (search) {
+    params["filters[$or][0][title][$containsi]"] = search;
+    params["filters[$or][1][summary][$containsi]"] = search;
+  }
+  if (type) {
+    params["filters[businessType][slug][$eq]"] = type;
+  }
+  const query = buildStrapiQuery(params);
   return apiFetch(`/api/listings${query}`);
 }
 
-export default async function ListingsPage() {
+export default async function ListingsPage({ searchParams }: { searchParams?: { [key: string]: string | string[] | undefined } }) {
+  const search = typeof searchParams?.search === "string" ? searchParams?.search : undefined;
+  const type = typeof searchParams?.type === "string" ? searchParams?.type : undefined;
   let listings: Listing[] = [];
-  try { const res = await getListings(); listings = res.data || []; } catch {}
+  try { const res = await getListings(search, type); listings = res.data || []; } catch {}
 
   return (
     <main className="py-10">
       <Container>
-        <h1 className="text-2xl font-semibold">All Listings</h1>
+        <div className="hero-gradient rounded-2xl p-6 mb-6">
+          <SearchBar />
+        </div>
+        <h1 className="text-2xl font-semibold">{search ? `Results for "${search}"` : "All Listings"}</h1>
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {listings.length === 0 && <p className="text-gray-600">No listings yet.</p>}
-          {listings.map(l => {
-            const title = (l as any)?.attributes?.title ?? (l as any)?.title ?? "Untitled";
-            const summary = (l as any)?.attributes?.summary ?? (l as any)?.summary ?? "";
+          {listings.length === 0 && <p className="text-gray-600">No listings found.</p>}
+          {listings.map((l) => {
+            const a = (l as any)?.attributes || (l as any);
+            const title = a.title || "Untitled";
+            const summary = a.summary || "";
+            const slug = a.slug || title.toLowerCase().replace(/\s+/g, '-');
+            const mediaAttr = a.featuredImage?.data?.attributes;
+            const media = mediaAttr?.formats?.medium?.url || mediaAttr?.url;
+            const imageUrl = media ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`) : a.imageUrl;
+            const businessTypeName = a.businessType?.data?.attributes?.name || a.businessType?.name;
+            const categoryName = a.category?.data?.attributes?.name || a.category?.name;
+            const categorySlug = a.category?.data?.attributes?.slug || a.category?.slug;
             return (
-            <article key={l.id} className="rounded-lg border border-black/10 p-4">
-              <h3 className="font-medium">{title}</h3>
-              {summary && <p className="text-sm text-gray-600 mt-1">{summary}</p>}
-            </article>
+              <ListingCard key={l.id} title={title} summary={summary} featuredImage={a.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} category={categoryName} categoryHref={categorySlug ? `/categories/${encodeURIComponent(categorySlug)}` : undefined} href={`/listings/${encodeURIComponent(slug)}`} />
             );
           })}
         </div>

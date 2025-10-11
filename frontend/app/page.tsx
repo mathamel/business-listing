@@ -139,9 +139,11 @@ export default async function Home() {
                 ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
                 : fallback;
               const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
+              const categoryName = (l as any)?.attributes?.category?.data?.attributes?.name ?? (l as any)?.category?.name;
+              const categorySlug = (l as any)?.attributes?.category?.data?.attributes?.slug ?? (l as any)?.category?.slug;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} href={`/listings/${encodeURIComponent(slug)}`} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} category={categoryName} categoryHref={categorySlug ? `/categories/${encodeURIComponent(categorySlug)}` : undefined} href={`/listings/${encodeURIComponent(slug)}`} />
                 </div>
               );
             })}
@@ -162,9 +164,11 @@ export default async function Home() {
                 ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
                 : fallback;
               const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
+              const categoryName = (l as any)?.attributes?.category?.data?.attributes?.name ?? (l as any)?.category?.name;
+              const categorySlug = (l as any)?.attributes?.category?.data?.attributes?.slug ?? (l as any)?.category?.slug;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} href={`/listings/${encodeURIComponent(slug)}`} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} category={categoryName} categoryHref={categorySlug ? `/categories/${encodeURIComponent(categorySlug)}` : undefined} href={`/listings/${encodeURIComponent(slug)}`} />
                 </div>
               );
             })}
@@ -185,9 +189,11 @@ export default async function Home() {
                 ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
                 : fallback;
               const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
+              const categoryName = (l as any)?.attributes?.category?.data?.attributes?.name ?? (l as any)?.category?.name;
+              const categorySlug = (l as any)?.attributes?.category?.data?.attributes?.slug ?? (l as any)?.category?.slug;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} href={`/listings/${encodeURIComponent(slug)}`} />
+                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} category={categoryName} categoryHref={categorySlug ? `/categories/${encodeURIComponent(categorySlug)}` : undefined} href={`/listings/${encodeURIComponent(slug)}`} />
                 </div>
               );
             })}
@@ -209,10 +215,12 @@ export default async function Home() {
               const mediaUrl = mediaAttr?.url || mediaAttr?.formats?.medium?.url || mediaAttr?.formats?.small?.url;
               const imageUrl = mediaUrl ? (mediaUrl.startsWith("http") ? mediaUrl : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${mediaUrl}`) : undefined;
               return (
-                <article key={p.id} className="card rounded-xl border border-black/10 overflow-hidden">
+                <article key={p.id} className="card rounded-xl border border-black/10 overflow-hidden group">
                   {imageUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={imageUrl} alt={title} className="w-full h-44 object-cover" />
+                    <div className="relative h-44 overflow-hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={imageUrl} alt={title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    </div>
                   )}
                   <div className="p-4">
                     <h3 className="font-medium">{title}</h3>

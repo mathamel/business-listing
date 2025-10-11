@@ -14,6 +14,7 @@ type Props = {
   featuredImage?: any;
   featuredImageUrl?: string;
   category?: string;
+  categoryHref?: string;
   businessTypeName?: string;
   rating?: number;
   location?: string;
@@ -30,6 +31,7 @@ export default function ListingCard({
   featuredImage,
   featuredImageUrl,
   category,
+  categoryHref,
   businessTypeName,
   rating,
   location,
@@ -69,9 +71,15 @@ export default function ListingCard({
       <div className="p-5">
         {(businessTypeName || category) && (
           <div className="mb-2">
-            <span className="text-xs font-medium text-purple-700 bg-purple-100 px-3 py-1 rounded-full">
-              {businessTypeName || category}
-            </span>
+            {category && categoryHref && !href ? (
+              <Link href={categoryHref} className="text-xs font-medium text-purple-700 bg-purple-100 px-3 py-1 rounded-full hover:bg-purple-200">
+                {category}
+              </Link>
+            ) : (
+              <span className="text-xs font-medium text-purple-700 bg-purple-100 px-3 py-1 rounded-full">
+                {businessTypeName || category}
+              </span>
+            )}
           </div>
         )}
         <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
