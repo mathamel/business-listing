@@ -2,7 +2,8 @@
 import Link from "next/link";
 import Container from "@/components/Container";
 import { useEffect, useRef, useState } from "react";
-import SearchBar from "@/components/SearchBar";
+import dynamic from "next/dynamic";
+const SearchBar = dynamic(() => import("@/components/SearchBar"), { ssr: false });
 import { usePathname } from "next/navigation";
 import { Bars3Icon } from "@heroicons/react/24/outline";
 
@@ -32,7 +33,7 @@ export default function Nav() {
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link href="/" className="font-semibold tracking-tight">BeautyHub</Link>
         {/* Center search bar (hidden on homepage) */}
-        <div className="flex-1 max-w-xl mx-4 hidden md:block">
+        <div className="flex-1 max-w-2xl mx-4 hidden md:block">
           {pathname !== "/" && <SearchBar />}
         </div>
         <nav className="flex items-center gap-3 text-sm">

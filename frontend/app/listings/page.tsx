@@ -3,7 +3,7 @@ import ListingCard from "@/components/ListingCard";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 
 type Listing = { id:number; attributes?:{ title?:string; summary?:string; featured?:boolean; slug?:string } };
-async function getListings(search?: string, type?: string): Promise<{ data: Listing[] }> {
+async function getListings(search?: string, type?: string, city?: string, state?: string): Promise<{ data: Listing[] }> {
   const params: Record<string, unknown> = {
     "populate[businessType][fields][0]": "name",
     "populate[category][fields][0]": "name",
@@ -19,6 +19,12 @@ async function getListings(search?: string, type?: string): Promise<{ data: List
   if (type) {
     params["filters[businessType][slug][$eq]"] = type;
   }
+  if (city) {
+    params["filters[city][$containsi]"] = city;
+  }
+  if (state) {
+    params["filters[state][$containsi]"] = state;
+  }
   const query = buildStrapiQuery(params);
   return apiFetch(`/api/listings${query}`);
 }
@@ -26,8 +32,10 @@ async function getListings(search?: string, type?: string): Promise<{ data: List
 export default async function ListingsPage({ searchParams }: { searchParams?: { [key: string]: string | string[] | undefined } }) {
   const search = typeof searchParams?.search === "string" ? searchParams?.search : undefined;
   const type = typeof searchParams?.type === "string" ? searchParams?.type : undefined;
+  const city = typeof searchParams?.city === "string" ? searchParams?.city : undefined;
+  const state = typeof searchParams?.state === "string" ? searchParams?.state : undefined;
   let listings: Listing[] = [];
-  try { const res = await getListings(search, type); listings = res.data || []; } catch {}
+  try { const res = await getListings(search, type, city, state); listings = res.data || []; } catch {}
 
   return (
     <main className="py-10">
