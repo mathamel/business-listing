@@ -539,6 +539,7 @@ export interface ApiListingListing extends Struct.CollectionTypeSchema {
   attributes: {
     addressLine1: Schema.Attribute.String;
     addressLine2: Schema.Attribute.String;
+    businessHours: Schema.Attribute.Component<'hours.daily-hours', true>;
     businessType: Schema.Attribute.Relation<
       'manyToOne',
       'api::business-type.business-type'

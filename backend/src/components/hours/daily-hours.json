@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_hours_daily_hours",
+  "info": {
+    "displayName": "DailyHours"
+  },
+  "attributes": {
+    "day": {
+      "type": "enumeration",
+      "enum": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ]
+    },
+    "openTime": { "type": "time" },
+    "closeTime": { "type": "time" },
+    "isClosed": { "type": "boolean", "default": false }
+  }
+}
+
+

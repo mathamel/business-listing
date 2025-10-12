@@ -11,6 +11,10 @@ async function getListingBySlug(slug: string) {
     "populate[businessType][fields][1]": "slug",
     "populate[services][fields][0]": "name",
     "populate[featuredImage][fields][0]": "url",
+    "populate[businessHours][fields][0]": "day",
+    "populate[businessHours][fields][1]": "openTime",
+    "populate[businessHours][fields][2]": "closeTime",
+    "populate[businessHours][fields][3]": "isClosed",
     "fields[0]": "title",
     "fields[1]": "summary",
     "fields[2]": "website",
@@ -64,6 +68,11 @@ export default async function ListingPage({ params }: { params: { slug: string }
   const localityParts = [city, district].filter(Boolean);
   const regionParts = [state, postalCode].filter(Boolean);
   const phone = a.phone || "";
+  const hours = Array.isArray(a.businessHours) ? a.businessHours : [];
+  const dayOrder: Record<string, number> = { monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6, sunday: 7 };
+  const dayLabel: Record<string, string> = { monday: "Monday", tuesday: "Tuesday", wednesday: "Wednesday", thursday: "Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday" };
+  const sortedHours = [...hours].sort((a: any, b: any) => (dayOrder[a?.day || "monday"] || 0) - (dayOrder[b?.day || "monday"] || 0));
+  const formatTime = (t?: string) => (typeof t === "string" && t.length >= 5 ? t.slice(0,5) : t || "");
 
   return (
     <main className="py-10">
@@ -126,12 +135,7 @@ export default async function ListingPage({ params }: { params: { slug: string }
 
           <aside className="space-y-6">
             <div className="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
-              <h3 className="font-semibold mb-4">Booking Information</h3>
-              <div className="space-y-3 text-sm text-gray-700">
-                
-                
-                <div><span className="font-medium">Hours: </span>Mon–Sat: 9AM–8PM</div>
-              </div>
+              <h3 className="font-semibold mb-4">Booking Information</h3>          
               <button className="mt-5 w-full h-10 rounded-md bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium">Book an Appointment</button>
             </div>
 
@@ -174,6 +178,25 @@ export default async function ListingPage({ params }: { params: { slug: string }
               </div>
             )}
           </aside>
+
+          {/* Business Hours */}
+          {sortedHours.length > 0 && (
+            <aside className="space-y-6 md:col-start-3">
+              <div className="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
+                <h3 className="font-semibold mb-4">Business Hours</h3>
+                <div className="text-sm text-gray-700 divide-y divide-black/5">
+                  {sortedHours.map((h: any, idx: number) => (
+                    <div key={idx} className="flex items-center justify-between py-2">
+                      <span>{dayLabel[h?.day || "monday"]}</span>
+                      <span className="text-gray-600">
+                        {h?.isClosed ? "Closed" : `${formatTime(h?.openTime)} – ${formatTime(h?.closeTime)}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </aside>
+          )}
         </section>
       </Container>
     </main>

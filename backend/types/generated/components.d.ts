@@ -1,3 +1,32 @@
-/*
- * The app doesn't have any components yet.
- */
+import type { Schema, Struct } from '@strapi/strapi';
+
+export interface HoursDailyHours extends Struct.ComponentSchema {
+  collectionName: 'components_hours_daily_hours';
+  info: {
+    displayName: 'DailyHours';
+  };
+  attributes: {
+    closeTime: Schema.Attribute.Time;
+    day: Schema.Attribute.Enumeration<
+      [
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+        'sunday',
+      ]
+    >;
+    isClosed: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    openTime: Schema.Attribute.Time;
+  };
+}
+
+declare module '@strapi/strapi' {
+  export module Public {
+    export interface ComponentSchemas {
+      'hours.daily-hours': HoursDailyHours;
+    }
+  }
+}

@@ -24,6 +24,11 @@
       "category": { "type": "relation", "relation": "manyToOne", "target": "api::category.category" },
       "businessType": { "type": "relation", "relation": "manyToOne", "target": "api::business-type.business-type" },
       "services": { "type": "relation", "relation": "manyToMany", "target": "api::service.service", "inversedBy": "listings" },
-      "tags": { "type": "relation", "relation": "manyToMany", "target": "api::tag.tag", "inversedBy": "listings" }
+      "tags": { "type": "relation", "relation": "manyToMany", "target": "api::tag.tag", "inversedBy": "listings" },
+      "businessHours": {
+        "type": "component",
+        "repeatable": true,
+        "component": "hours.daily-hours"
+      }
     }
   }
