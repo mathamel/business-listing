@@ -46,9 +46,9 @@ export default function Nav() {
             </button>
             {menuOpen && (
               <div className="absolute right-0 mt-2 w-48 rounded-xl border border-black/10 bg-white shadow-lg p-2">
-                <Link href="/submit" className="block px-3 py-2 rounded hover:bg-gray-50">Get Listed</Link>
-                <Link href="/blog" className="block px-3 py-2 rounded hover:bg-gray-50">Blog</Link>
-                <Link href="/admin" className="block px-3 py-2 rounded hover:bg-gray-50">Login</Link>
+                <Link href="/submit" onClick={() => setMenuOpen(false)} className="block px-3 py-2 rounded hover:bg-gray-50">Get Listed</Link>
+                <Link href="/blog" onClick={() => setMenuOpen(false)} className="block px-3 py-2 rounded hover:bg-gray-50">Blog</Link>
+                <Link href="/admin" onClick={() => setMenuOpen(false)} className="block px-3 py-2 rounded hover:bg-gray-50">Login</Link>
               </div>
             )}
           </div>

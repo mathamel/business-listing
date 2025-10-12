@@ -3,6 +3,7 @@ import { apiFetch, buildStrapiQuery } from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPinIcon, GlobeAltIcon, ArrowTopRightOnSquareIcon, PhoneIcon } from "@heroicons/react/24/outline";
+import ShareButton from "@/components/ShareButton";
 
 async function getListingBySlug(slug: string) {
   const q = buildStrapiQuery({
@@ -99,8 +100,7 @@ export default async function ListingPage({ params }: { params: { slug: string }
           <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-gray-600">
             <span className="inline-flex items-center gap-1"><span className="text-yellow-500">★</span> 4.7 • 145 reviews</span>
             <div className="flex items-center gap-3">
-              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noreferrer" className="text-purple-600 hover:underline">Share</a>
-              <a href={shareUrl} className="text-gray-500 hover:underline" target="_blank" rel="noreferrer">Open</a>
+              <ShareButton url={shareUrl} title={title} className="text-purple-600 hover:underline" />
             </div>
           </div>
           {absoluteImg && (
