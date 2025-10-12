@@ -139,11 +139,12 @@ export default async function Home() {
                 ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
                 : fallback;
               const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
+              const address = (l as any)?.attributes?.address ?? (l as any)?.address;
               const categoryName = (l as any)?.attributes?.category?.data?.attributes?.name ?? (l as any)?.category?.name;
               const categorySlug = (l as any)?.attributes?.category?.data?.attributes?.slug ?? (l as any)?.category?.slug;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} category={categoryName} categoryHref={categorySlug ? `/categories/${encodeURIComponent(categorySlug)}` : undefined} href={`/listings/${encodeURIComponent(slug)}`} />
+                  <ListingCard title={title} summary={summary} location={address} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} category={categoryName} categoryHref={categorySlug ? `/categories/${encodeURIComponent(categorySlug)}` : undefined} href={`/listings/${encodeURIComponent(slug)}`} />
                 </div>
               );
             })}
@@ -164,11 +165,12 @@ export default async function Home() {
                 ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
                 : fallback;
               const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
+              const address = (l as any)?.attributes?.address ?? (l as any)?.address;
               const categoryName = (l as any)?.attributes?.category?.data?.attributes?.name ?? (l as any)?.category?.name;
               const categorySlug = (l as any)?.attributes?.category?.data?.attributes?.slug ?? (l as any)?.category?.slug;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} category={categoryName} categoryHref={categorySlug ? `/categories/${encodeURIComponent(categorySlug)}` : undefined} href={`/listings/${encodeURIComponent(slug)}`} />
+                  <ListingCard title={title} summary={summary} location={address} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} category={categoryName} categoryHref={categorySlug ? `/categories/${encodeURIComponent(categorySlug)}` : undefined} href={`/listings/${encodeURIComponent(slug)}`} />
                 </div>
               );
             })}
@@ -189,11 +191,12 @@ export default async function Home() {
                 ? (media.startsWith("http") ? media : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${media}`)
                 : fallback;
               const businessTypeName = (l as any)?.attributes?.businessType?.name ?? (l as any)?.attributes?.businessType?.data?.attributes?.name ?? (l as any)?.businessType?.name ?? undefined;
+              const address = (l as any)?.attributes?.address ?? (l as any)?.address;
               const categoryName = (l as any)?.attributes?.category?.data?.attributes?.name ?? (l as any)?.category?.name;
               const categorySlug = (l as any)?.attributes?.category?.data?.attributes?.slug ?? (l as any)?.category?.slug;
               return (
                 <div key={l.id} className="card rounded-xl">
-                  <ListingCard title={title} summary={summary} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} category={categoryName} categoryHref={categorySlug ? `/categories/${encodeURIComponent(categorySlug)}` : undefined} href={`/listings/${encodeURIComponent(slug)}`} />
+                  <ListingCard title={title} summary={summary} location={address} featuredImage={(l as any)?.attributes?.featuredImage ?? (l as any)?.featuredImage} featuredImageUrl={imageUrl} businessTypeName={businessTypeName} category={categoryName} categoryHref={categorySlug ? `/categories/${encodeURIComponent(categorySlug)}` : undefined} href={`/listings/${encodeURIComponent(slug)}`} />
                 </div>
               );
             })}

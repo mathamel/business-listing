@@ -2,6 +2,7 @@ import Container from "@/components/Container";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
+import { MapPinIcon } from "@heroicons/react/24/outline";
 
 async function getListingBySlug(slug: string) {
   const q = buildStrapiQuery({
@@ -15,6 +16,13 @@ async function getListingBySlug(slug: string) {
     "fields[2]": "website",
     "fields[3]": "email",
     "fields[4]": "featured",
+    "fields[5]": "addressLine1",
+    "fields[6]": "addressLine2",
+    "fields[7]": "city",
+    "fields[8]": "district",
+    "fields[9]": "state",
+    "fields[10]": "postalCode",
+    "fields[11]": "country",
   });
   const data = await apiFetch<{ data: any[] }>(`/api/listings${q}`);
   return Array.isArray(data.data) ? data.data[0] : null;
@@ -44,6 +52,16 @@ export default async function ListingPage({ params }: { params: { slug: string }
   const slug = a.slug || params.slug;
   const siteBase = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const shareUrl = `${siteBase}/listings/${encodeURIComponent(slug)}`;
+  const addressLine1 = a.addressLine1 || "";
+  const addressLine2 = a.addressLine2 || "";
+  const city = a.city || "";
+  const district = a.district || "";
+  const state = a.state || "";
+  const postalCode = a.postalCode || "";
+  const country = a.country || "";
+  const addressParts = [addressLine1, addressLine2].filter(Boolean);
+  const localityParts = [city, district].filter(Boolean);
+  const regionParts = [state, postalCode].filter(Boolean);
 
   return (
     <main className="py-10">
@@ -118,6 +136,18 @@ export default async function ListingPage({ params }: { params: { slug: string }
               </div>
               <button className="mt-5 w-full h-10 rounded-md bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium">Book an Appointment</button>
             </div>
+
+            {(addressLine1 || city || state || postalCode || country) && (
+              <div className="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
+                <h3 className="font-semibold mb-4">Location</h3>
+                <div className="text-sm text-gray-700 space-y-1">
+                  {addressParts.length > 0 && <div className="flex items-start gap-2"><MapPinIcon className="w-4 h-4 mt-0.5" /><div>{addressParts.join(", ")}</div></div>}
+                  {localityParts.length > 0 && <div className="ml-6">{localityParts.join(", ")}</div>}
+                  {regionParts.length > 0 && <div className="ml-6">{regionParts.join(" ")}</div>}
+                  {country && <div className="ml-6">{country}</div>}
+                </div>
+              </div>
+            )}
           </aside>
         </section>
       </Container>
