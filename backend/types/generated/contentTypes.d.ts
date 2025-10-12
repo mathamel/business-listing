@@ -564,6 +564,7 @@ export interface ApiListingListing extends Struct.CollectionTypeSchema {
       ['pending', 'approved', 'rejected']
     > &
       Schema.Attribute.DefaultTo<'pending'>;
+    phone: Schema.Attribute.String;
     postalCode: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     services: Schema.Attribute.Relation<'manyToMany', 'api::service.service'>;

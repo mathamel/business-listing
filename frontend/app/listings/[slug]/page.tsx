@@ -2,7 +2,7 @@ import Container from "@/components/Container";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPinIcon } from "@heroicons/react/24/outline";
+import { MapPinIcon, GlobeAltIcon, ArrowTopRightOnSquareIcon, PhoneIcon } from "@heroicons/react/24/outline";
 
 async function getListingBySlug(slug: string) {
   const q = buildStrapiQuery({
@@ -23,6 +23,7 @@ async function getListingBySlug(slug: string) {
     "fields[9]": "state",
     "fields[10]": "postalCode",
     "fields[11]": "country",
+    "fields[12]": "phone",
   });
   const data = await apiFetch<{ data: any[] }>(`/api/listings${q}`);
   return Array.isArray(data.data) ? data.data[0] : null;
@@ -62,6 +63,7 @@ export default async function ListingPage({ params }: { params: { slug: string }
   const addressParts = [addressLine1, addressLine2].filter(Boolean);
   const localityParts = [city, district].filter(Boolean);
   const regionParts = [state, postalCode].filter(Boolean);
+  const phone = a.phone || "";
 
   return (
     <main className="py-10">
@@ -126,25 +128,48 @@ export default async function ListingPage({ params }: { params: { slug: string }
             <div className="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
               <h3 className="font-semibold mb-4">Booking Information</h3>
               <div className="space-y-3 text-sm text-gray-700">
-                {a.website && (
-                  <div><span className="font-medium">Website: </span><a href={a.website} target="_blank" rel="noreferrer" className="text-purple-600 hover:underline">{a.website}</a></div>
-                )}
-                {a.email && (
-                  <div><span className="font-medium">Email: </span><a href={`mailto:${a.email}`} className="text-purple-600 hover:underline">{a.email}</a></div>
-                )}
+                
+                
                 <div><span className="font-medium">Hours: </span>Mon–Sat: 9AM–8PM</div>
               </div>
               <button className="mt-5 w-full h-10 rounded-md bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium">Book an Appointment</button>
             </div>
 
-            {(addressLine1 || city || state || postalCode || country) && (
+            {(addressLine1 || city || state || postalCode || country || a.website) && (
               <div className="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
-                <h3 className="font-semibold mb-4">Location</h3>
-                <div className="text-sm text-gray-700 space-y-1">
-                  {addressParts.length > 0 && <div className="flex items-start gap-2"><MapPinIcon className="w-4 h-4 mt-0.5" /><div>{addressParts.join(", ")}</div></div>}
-                  {localityParts.length > 0 && <div className="ml-6">{localityParts.join(", ")}</div>}
-                  {regionParts.length > 0 && <div className="ml-6">{regionParts.join(" ")}</div>}
-                  {country && <div className="ml-6">{country}</div>}
+                <h3 className="font-semibold mb-4">Information</h3>
+                <div className="text-sm text-gray-700 space-y-6">
+                  {a.website && (
+                    <div className="flex items-center gap-2">
+                      <GlobeAltIcon className="w-4 h-4 text-purple-600" />
+                      <a href={a.website} target="_blank" rel="noreferrer" className="text-purple-600 hover:underline break-all inline-flex items-center gap-1">
+                        {a.website}
+                        <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  )}
+                  {phone && (
+                    <div className="flex items-center gap-2">
+                      <PhoneIcon className="w-4 h-4 text-purple-600" />
+                      <a href={`tel:${phone}`} className="text-purple-600 hover:underline">{phone}</a>
+                    </div>
+                  )}
+                  {a.email && (
+                    <div><span className="font-medium">Email: </span><a href={`mailto:${a.email}`} className="text-purple-600 hover:underline">{a.email}</a></div>
+                  )}
+                  {(addressParts.length > 0 || localityParts.length > 0 || regionParts.length > 0 || country) && (
+                    <div className="space-y-3">
+                      {addressParts.length > 0 && (
+                        <div className="flex items-start gap-2">
+                          <MapPinIcon className="w-4 h-4 mt-0.5 text-purple-600" />
+                          <div>{addressParts.join(", ")}</div>
+                        </div>
+                      )}
+                      {localityParts.length > 0 && <div className="ml-6">{localityParts.join(", ")}</div>}
+                      {regionParts.length > 0 && <div className="ml-6">{regionParts.join(" ")}</div>}
+                      {country && <div className="ml-6">{country}</div>}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
