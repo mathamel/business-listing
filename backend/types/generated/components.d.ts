@@ -23,10 +23,23 @@ export interface HoursDailyHours extends Struct.ComponentSchema {
   };
 }
 
+export interface HoursTimeOff extends Struct.ComponentSchema {
+  collectionName: 'components_hours_time_off';
+  info: {
+    displayName: 'TimeOff';
+  };
+  attributes: {
+    end: Schema.Attribute.DateTime;
+    note: Schema.Attribute.String;
+    start: Schema.Attribute.DateTime;
+  };
+}
+
 declare module '@strapi/strapi' {
   export module Public {
     export interface ComponentSchemas {
       'hours.daily-hours': HoursDailyHours;
+      'hours.time-off': HoursTimeOff;
     }
   }
 }

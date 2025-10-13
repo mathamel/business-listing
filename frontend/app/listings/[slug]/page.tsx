@@ -103,6 +103,11 @@ export default async function ListingPage({ params }: { params: { slug: string }
               <ShareButton url={shareUrl} title={title} className="text-purple-600 hover:underline" />
             </div>
           </div>
+          <div className="mt-4">
+            <Link href={`/listings/${encodeURIComponent(slug)}/book`} className="inline-flex items-center justify-center rounded-md bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 font-medium">
+              Book a Service
+            </Link>
+          </div>
           {absoluteImg && (
             <div className="relative w-full h-56 md:h-72 mt-6 rounded-2xl overflow-hidden border border-black/5 shadow-sm">
               <Image src={absoluteImg} alt={title} fill className="object-cover" />
