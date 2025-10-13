@@ -698,6 +698,7 @@ export interface ApiListingListing extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     district: Schema.Attribute.String;
     email: Schema.Attribute.Email;
+    enableBooking: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     featured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     featuredImage: Schema.Attribute.Media<'images'>;
     imageUrl: Schema.Attribute.String;
