@@ -1,0 +1,14 @@
+{
+  "kind": "collectionType",
+  "collectionName": "employee_services",
+  "info": { "singularName": "employee-service", "pluralName": "employee-services", "displayName": "Employee Service" },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "employee": { "type": "relation", "relation": "manyToOne", "target": "api::employee.employee" },
+    "service": { "type": "relation", "relation": "manyToOne", "target": "api::bookable-service.bookable-service" },
+    "price": { "type": "decimal" },
+    "durationMin": { "type": "integer" }
+  }
+}
+
+

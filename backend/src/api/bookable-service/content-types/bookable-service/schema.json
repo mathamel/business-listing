@@ -1,0 +1,17 @@
+{
+  "kind": "collectionType",
+  "collectionName": "bookable_services",
+  "info": { "singularName": "bookable-service", "pluralName": "bookable-services", "displayName": "Bookable Service" },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "listing": { "type": "relation", "relation": "manyToOne", "target": "api::listing.listing" },
+    "name": { "type": "string", "required": true },
+    "slug": { "type": "uid", "targetField": "name", "required": true },
+    "description": { "type": "text" },
+    "defaultPrice": { "type": "decimal" },
+    "defaultDurationMin": { "type": "integer", "default": 30 },
+    "active": { "type": "boolean", "default": true }
+  }
+}
+
+

@@ -11,6 +11,7 @@
       "summary": { "type": "text" },
       "website": { "type": "string" },
       "email": { "type": "email" },
+      "enableBooking": { "type": "boolean", "default": false },
       "phone": { "type": "string" },
       "addressLine1": { "type": "string" },
       "addressLine2": { "type": "string" },

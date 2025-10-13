@@ -29,6 +29,7 @@ async function getListingBySlug(slug: string) {
     "fields[10]": "postalCode",
     "fields[11]": "country",
     "fields[12]": "phone",
+    "fields[13]": "enableBooking",
   });
   const data = await apiFetch<{ data: any[] }>(`/api/listings${q}`);
   return Array.isArray(data.data) ? data.data[0] : null;
@@ -58,6 +59,7 @@ export default async function ListingPage({ params }: { params: { slug: string }
   const slug = a.slug || params.slug;
   const siteBase = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const shareUrl = `${siteBase}/listings/${encodeURIComponent(slug)}`;
+  const enableBooking = Boolean(a.enableBooking);
   const addressLine1 = a.addressLine1 || "";
   const addressLine2 = a.addressLine2 || "";
   const city = a.city || "";
@@ -134,10 +136,14 @@ export default async function ListingPage({ params }: { params: { slug: string }
           </div>
 
           <aside className="space-y-6">
-            <div className="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
-              <h3 className="font-semibold mb-4">Booking Information</h3>          
-              <button className="mt-5 w-full h-10 rounded-md bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium">Book an Appointment</button>
-            </div>
+            {enableBooking && (
+              <div className="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
+                <h3 className="font-semibold mb-4">Booking Information</h3>
+                <Link href={`/listings/${encodeURIComponent(slug)}/book`} className="mt-5 inline-flex w-full h-10 items-center justify-center rounded-md bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium">
+                  Book an Appointment
+                </Link>
+              </div>
+            )}
 
             {(addressLine1 || city || state || postalCode || country || a.website) && (
               <div className="bg-white rounded-2xl shadow-sm border border-black/5 p-6">
