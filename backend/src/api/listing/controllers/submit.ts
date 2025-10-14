@@ -2,18 +2,71 @@ import slugify from "@sindresorhus/slugify";
 
 export default {
     async create(ctx) {
-      const token = (ctx.request.header.authorization || "").replace(/^Bearer\s+/i, "");
+      // Optional token protection: only enforce if STRAPI_SUBMIT_TOKEN is set
       const expected = process.env.STRAPI_SUBMIT_TOKEN || "";
-      if (!expected || token !== expected) {
-        ctx.unauthorized("Invalid token");
-        return;
+      if (expected) {
+        const token = (ctx.request.header.authorization || "").replace(/^Bearer\s+/i, "");
+        if (token !== expected) return ctx.unauthorized("Invalid token");
       }
-      const { title, summary, website, email } = ctx.request.body || {};
+
+      const {
+        title,
+        summary,
+        website,
+        email,
+        phone,
+        enableBooking,
+        addressLine1,
+        addressLine2,
+        city,
+        district,
+        state,
+        postalCode,
+        country,
+      } = ctx.request.body || {};
       if (!title) return ctx.badRequest("Title is required");
   
       const slug = slugify(String(title));
+      const files = (ctx.request as any).files || {};
+      let featuredImageId: number | undefined;
+      if (files && files.featuredImage) {
+        try {
+          const uploaded = await strapi
+            .plugin("upload")
+            .service("upload")
+            .upload({
+              data: {},
+              files: files.featuredImage,
+            });
+          if (Array.isArray(uploaded) && uploaded.length > 0) {
+            featuredImageId = uploaded[0].id as number;
+          }
+        } catch (err) {
+          strapi.log.error("Upload failed for featuredImage", err);
+          return ctx.badRequest("Failed to upload featured image");
+        }
+      }
+
       const result = await strapi.entityService.create("api::listing.listing", {
-        data: { title, slug, summary, website, email, status: "pending", publishedAt: null }
+        data: {
+          title,
+          slug,
+          summary: summary || "",
+          website: website || null,
+          email: email || null,
+          phone: phone || null,
+          enableBooking: Boolean(enableBooking),
+          addressLine1: addressLine1 || null,
+          addressLine2: addressLine2 || null,
+          city: city || null,
+          district: district || null,
+          state: state || null,
+          postalCode: postalCode || null,
+          country: country || null,
+          moderationStatus: "pending",
+          publishedAt: null,
+          ...(featuredImageId ? { featuredImage: featuredImageId as any } : {}),
+        },
       });
       ctx.body = { data: result };
     },
