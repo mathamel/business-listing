@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const { title, summary, website, email } = await req.json();
+    const formData = await req.formData();
+    const title = formData.get("title");
     if (!title) return NextResponse.json({ error: "Title is required" }, { status: 400 });
 
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337";
@@ -10,8 +11,8 @@ export async function POST(req: NextRequest) {
 
     const res = await fetch(`${apiUrl}/api/submit-listing`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ title, summary, website, email })
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: formData,
     });
 
     if (!res.ok) return NextResponse.json({ error: await res.text() }, { status: 500 });
