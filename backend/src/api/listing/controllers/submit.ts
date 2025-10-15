@@ -18,6 +18,9 @@ export default {
         enableBooking,
         businessTypeId,
         "serviceIds[]": serviceIdsArrayLike,
+        serviceIds: serviceIdsAlt,
+        services: servicesAlt,
+        "services[]": servicesAltArray,
         addressLine1,
         addressLine2,
         city,
@@ -49,12 +52,26 @@ export default {
         }
       }
 
-      // Normalize services from form-data (serviceIds[] may be array or single string)
-      const serviceIds: number[] = Array.isArray(serviceIdsArrayLike)
-        ? serviceIdsArrayLike.map((v:any) => Number(v)).filter((n:number) => Number.isFinite(n))
-        : serviceIdsArrayLike != null
-          ? [Number(serviceIdsArrayLike)].filter((n:number) => Number.isFinite(n))
-          : [];
+      // Normalize services from form-data. Accept serviceIds[], serviceIds, services[], services
+      const rawServices: any =
+        serviceIdsArrayLike ?? servicesAltArray ?? serviceIdsAlt ?? servicesAlt ?? undefined;
+
+      let serviceIds: number[] = [];
+      if (Array.isArray(rawServices)) {
+        serviceIds = rawServices
+          .map((v:any) => Number(v))
+          .filter((n:number) => Number.isFinite(n));
+      } else if (rawServices && typeof rawServices === "object") {
+        serviceIds = Object.values(rawServices as Record<string, any>)
+          .map((v:any) => Number(v))
+          .filter((n:number) => Number.isFinite(n));
+      } else if (typeof rawServices === "string") {
+        serviceIds = rawServices
+          .split(",")
+          .map((s) => s.trim())
+          .map((v:any) => Number(v))
+          .filter((n:number) => Number.isFinite(n));
+      }
 
       const businessTypeIdNum = businessTypeId ? Number(businessTypeId) : undefined;
 
