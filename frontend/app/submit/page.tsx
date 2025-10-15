@@ -1,10 +1,23 @@
 "use client";
 import Container from "@/components/Container";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function SubmitPage() {
   const [state, setState] = useState<"idle"|"submitting"|"success"|"error">("idle");
   const [message, setMessage] = useState("");
+  const [businessTypes, setBusinessTypes] = useState<any[]>([]);
+  const [services, setServices] = useState<any[]>([]);
+
+  useEffect(() => {
+    const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337";
+    Promise.all([
+      fetch(`${base}/api/business-types?fields[0]=name&sort=name:asc&pagination[pageSize]=100`).then(r => r.json()).catch(() => ({ data: [] })),
+      fetch(`${base}/api/services?fields[0]=name&sort=name:asc&pagination[pageSize]=200`).then(r => r.json()).catch(() => ({ data: [] })),
+    ]).then(([bt, sv]) => {
+      setBusinessTypes(bt?.data || []);
+      setServices(sv?.data || []);
+    });
+  }, []);
 
   async function onSubmit(formData: FormData) {
     setState("submitting"); setMessage("");
@@ -38,6 +51,35 @@ export default function SubmitPage() {
             <div>
               <label className="block text-sm font-medium">Featured Image</label>
               <input name="featuredImage" type="file" accept="image/*" className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium">Business Type</label>
+              <select name="businessTypeId" className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                <option value="">Select a business type</option>
+                {businessTypes.map((bt: any) => {
+                  const id = bt.id ?? bt.documentId;
+                  const name = bt.name ?? bt.attributes?.name ?? "Untitled";
+                  return <option key={id} value={bt.id}>{name}</option>;
+                })}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium">Services Offered</label>
+              <div className="mt-2 grid grid-cols-2 gap-2 max-h-40 overflow-auto rounded-xl border border-black/10 p-3">
+                {services.map((sv: any) => {
+                  const id = sv.id;
+                  const name = sv.name ?? sv.attributes?.name ?? "Untitled";
+                  return (
+                    <label key={id} className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" name="serviceIds[]" value={id} className="h-4 w-4" />
+                      <span>{name}</span>
+                    </label>
+                  );
+                })}
+                {services.length === 0 && (
+                  <span className="text-xs text-gray-500">No services available</span>
+                )}
+              </div>
             </div>
             <div>
               <label className="block text-sm font-medium">Website</label>

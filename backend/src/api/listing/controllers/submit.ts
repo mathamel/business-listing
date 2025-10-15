@@ -16,6 +16,8 @@ export default {
         email,
         phone,
         enableBooking,
+        businessTypeId,
+        "serviceIds[]": serviceIdsArrayLike,
         addressLine1,
         addressLine2,
         city,
@@ -47,6 +49,15 @@ export default {
         }
       }
 
+      // Normalize services from form-data (serviceIds[] may be array or single string)
+      const serviceIds: number[] = Array.isArray(serviceIdsArrayLike)
+        ? serviceIdsArrayLike.map((v:any) => Number(v)).filter((n:number) => Number.isFinite(n))
+        : serviceIdsArrayLike != null
+          ? [Number(serviceIdsArrayLike)].filter((n:number) => Number.isFinite(n))
+          : [];
+
+      const businessTypeIdNum = businessTypeId ? Number(businessTypeId) : undefined;
+
       const result = await strapi.entityService.create("api::listing.listing", {
         data: {
           title,
@@ -63,6 +74,8 @@ export default {
           state: state || null,
           postalCode: postalCode || null,
           country: country || null,
+          ...(businessTypeIdNum ? { businessType: businessTypeIdNum as any } : {}),
+          ...(serviceIds.length ? { services: serviceIds as any } : {}),
           moderationStatus: "pending",
           publishedAt: null,
           ...(featuredImageId ? { featuredImage: featuredImageId as any } : {}),
