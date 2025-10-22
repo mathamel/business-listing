@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Container from "@/components/Container";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 import Image from "next/image";
@@ -13,6 +14,34 @@ async function getPost(slug: string) {
   });
   const res = await apiFetch<{ data: any[] }>(`/api/posts${q}`);
   return Array.isArray(res.data) ? res.data[0] : null;
+}
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337";
+  const q = new URLSearchParams({
+    "filters[slug][$eq]": params.slug,
+    "fields[0]": "title",
+    "fields[1]": "excerpt",
+    "fields[2]": "publishedAt",
+    "populate[featuredImage][fields][0]": "url",
+  }).toString();
+  try {
+    const res = await fetch(`${api}/api/posts?${q}`, { next: { revalidate: 300 } });
+    const json = await res.json();
+    const item = Array.isArray(json?.data) ? json.data[0] : null;
+    const a = item?.attributes || item || {};
+    const title = a?.title || "Post";
+    const description = a?.excerpt || "Read the post on BeautyHub.";
+    return {
+      title,
+      description,
+      alternates: { canonical: `/blog/${encodeURIComponent(params.slug)}` },
+      openGraph: { title, description, url: `/blog/${encodeURIComponent(params.slug)}` },
+      twitter: { title, description },
+    };
+  } catch {
+    return { title: "Post", description: "Read the post on BeautyHub." };
+  }
 }
 
 export default async function BlogPostPage({ params }: { params: { slug: string } }) {
@@ -72,23 +101,41 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
         )}
         {imageUrl && (
           <div className="relative w-full h-64 md:h-96 mt-6 rounded-2xl overflow-hidden border border-black/5">
-            <Image src={imageUrl} alt={title} fill className="object-cover" />
+            <Image src={imageUrl} alt={title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 900px" />
           </div>
         )}
         {content && (
-          <article className="prose max-w-none mt-8">
-            {isHtml ? (
-              (() => {
-                const hasBlocks = /<(p|h1|h2|h3|h4|h5|h6|ul|ol|li|div|br)\b/i.test(content);
-                const html = hasBlocks
-                  ? content
-                  : `<p>${content.replace(/\n/g, "<br/>")}</p>`; // respect single line breaks for plain HTML strings
-                return <div dangerouslySetInnerHTML={{ __html: html }} />;
-              })()
-            ) : (
-              <div dangerouslySetInnerHTML={{ __html: renderMarkdownToHtml(content) }} />
-            )}
-          </article>
+          <>
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "Article",
+                  headline: title,
+                  image: imageUrl ? [imageUrl] : undefined,
+                  datePublished: a?.publishedAt || undefined,
+                  mainEntityOfPage: {
+                    "@type": "WebPage",
+                    "@id": `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/blog/${encodeURIComponent((post as any)?.attributes?.slug || '')}`,
+                  },
+                }),
+              }}
+            />
+            <article className="prose max-w-none mt-8">
+              {isHtml ? (
+                (() => {
+                  const hasBlocks = /<(p|h1|h2|h3|h4|h5|h6|ul|ol|li|div|br)\b/i.test(content);
+                  const html = hasBlocks
+                    ? content
+                    : `<p>${content.replace(/\n/g, "<br/>")}</p>`; // respect single line breaks for plain HTML strings
+                  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+                })()
+              ) : (
+                <div dangerouslySetInnerHTML={{ __html: renderMarkdownToHtml(content) }} />
+              )}
+            </article>
+          </>
         )}
       </Container>
     </main>
