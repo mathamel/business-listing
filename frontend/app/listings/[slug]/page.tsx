@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Container from "@/components/Container";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 import Image from "next/image";
@@ -80,6 +81,28 @@ export default async function ListingPage({ params }: { params: { slug: string }
   return (
     <main className="py-10">
       <Container>
+        {/* JSON-LD: LocalBusiness */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "LocalBusiness",
+              name: title,
+              url: shareUrl,
+              image: absoluteImg ? [absoluteImg] : undefined,
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: [addressLine1, addressLine2].filter(Boolean).join(', '),
+                addressLocality: city || undefined,
+                addressRegion: state || undefined,
+                postalCode: postalCode || undefined,
+                addressCountry: country || undefined,
+              },
+              telephone: phone || undefined,
+            }),
+          }}
+        />
         {/* Header */}
         <section>
           {businessType && (
@@ -107,7 +130,7 @@ export default async function ListingPage({ params }: { params: { slug: string }
           </div>
           {absoluteImg && (
             <div className="relative w-full h-56 md:h-72 mt-6 rounded-2xl overflow-hidden border border-black/5 shadow-sm">
-              <Image src={absoluteImg} alt={title} fill className="object-cover" />
+              <Image src={absoluteImg} alt={title} fill className="object-cover" priority={false} sizes="(max-width: 768px) 100vw, 800px" />
             </div>
           )}
         </section>
@@ -207,4 +230,30 @@ export default async function ListingPage({ params }: { params: { slug: string }
       </Container>
     </main>
   );
+}
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const q = new URLSearchParams({
+    "filters[slug][$eq]": params.slug,
+    "fields[0]": "title",
+    "fields[1]": "summary",
+  }).toString();
+  try {
+    const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337";
+    const res = await fetch(`${api}/api/listings?${q}`, { next: { revalidate: 300 } });
+    const json = await res.json();
+    const item = Array.isArray(json?.data) ? json.data[0] : null;
+    const a = item?.attributes || item || {};
+    const title = a.title ? `${a.title}` : "Listing";
+    const description = a.summary || "View listing details on BeautyHub";
+    return {
+      title,
+      description,
+      alternates: { canonical: `/listings/${encodeURIComponent(params.slug)}` },
+      openGraph: { title, description, url: `/listings/${encodeURIComponent(params.slug)}` },
+      twitter: { title, description },
+    };
+  } catch {
+    return { title: "Listing", description: "View listing details on BeautyHub" };
+  }
 }

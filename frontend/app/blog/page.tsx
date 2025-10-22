@@ -1,12 +1,21 @@
 import Container from "@/components/Container";
 import { apiFetch, buildStrapiQuery } from "@/lib/api";
 import Link from "next/link";
+import type { Metadata } from "next";
 
 type Post = { id:number; attributes?:{ title?:string; slug?:string; excerpt?:string } };
 async function getPosts(): Promise<{ data: Post[] }> {
   const q = buildStrapiQuery({ "populate[featuredImage][fields][0]": "url", "pagination[pageSize]": 12, sort: "publishedAt:desc" });
   return apiFetch(`/api/posts${q}`);
 }
+
+export const metadata: Metadata = {
+  title: "Latest Beauty Tips & News",
+  description: "Read the latest posts from BeautyHub.",
+  alternates: { canonical: "/blog" },
+  openGraph: { title: "Latest Beauty Tips & News", description: "Read the latest posts from BeautyHub.", url: "/blog" },
+  twitter: { title: "Latest Beauty Tips & News", description: "Read the latest posts from BeautyHub." },
+};
 
 export default async function BlogPage() {
   let posts: Post[] = [];
@@ -30,7 +39,7 @@ export default async function BlogPage() {
                 {imageUrl && (
                   <div className="relative h-44 overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imageUrl} alt={title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <img src={imageUrl} alt={title} loading="lazy" width={800} height={300} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   </div>
                 )}
                 <div className="p-4">

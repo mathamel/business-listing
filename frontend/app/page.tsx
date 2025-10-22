@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Container from "@/components/Container";
 import ListingCard from "@/components/ListingCard";
 import SearchBar from "@/components/SearchBar";
@@ -100,6 +101,18 @@ export default async function Home() {
   return (
     <main className="pb-10">
       <Container>
+        {/* JSON-LD: Organization */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "BeautyHub",
+              url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+            }),
+          }}
+        />
         <section className="text-center py-16 hero-gradient rounded-2xl mt-8">
           <div className="max-w-4xl mx-auto">
 
@@ -268,3 +281,17 @@ export default async function Home() {
     </main>
   );
 }
+
+export const metadata: Metadata = {
+  title: "Discover Beauty Services Near You",
+  description: "Find top-rated salons, hair dressers and medical aesthetics clinics near you.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    title: "Discover Beauty Services Near You",
+    description: "Find top-rated salons, hair dressers and medical aesthetics clinics near you.",
+    url: "/",
+  },
+};
+
+export const dynamic = "force-static";
