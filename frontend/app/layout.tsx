@@ -3,6 +3,8 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import Script from "next/script";
+import GA from "@/components/analytics/GA";
 
 const poppins = Poppins({ weight: ["400","500","600","700"], variable: "--font-sans", subsets: ["latin"] });
 
@@ -30,9 +32,24 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
   return (
     <html lang="en">
       <body className={`${poppins.variable} antialiased`}>
+        {gaId && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
+            <Script id="ga-init" strategy="afterInteractive">
+              {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);} 
+              gtag('js', new Date());
+              gtag('config', '${gaId}', { anonymize_ip: true, send_page_view: false });
+              `}
+            </Script>
+            <GA />
+          </>
+        )}
         <Nav />
           {children}
         <Footer />
