@@ -31,7 +31,12 @@ export default function Nav() {
   return (
     <header className={`sticky top-0 z-40 transition-colors ${scrolled ? "bg-white/90 backdrop-blur border-b border-black/5" : "bg-transparent"}`}>
       <Container className="flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="font-semibold tracking-tight">BeautyHub</Link>
+      <Link href="/" aria-label="OliLii Hair and Beauty" className="flex items-center">
+        <picture>
+          <source srcSet="/logo-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img src="/logo.svg" alt="OliLii" className="h-8 w-auto" />
+        </picture>
+      </Link>
         {/* Center search bar (hidden on homepage) */}
         <div className="flex-1 max-w-2xl mx-4 hidden md:block">
           {pathname !== "/" && <SearchBar />}
