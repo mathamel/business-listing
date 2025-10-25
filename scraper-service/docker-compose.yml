@@ -1,0 +1,13 @@
+services:
+  scraper:
+    build: .
+    image: beautyhub-scraper:latest
+    env_file:
+      - .env
+    command: ["node", "dist/index.js", "--source=yellowpages", "--city=Montreal", "--state=QC", "--country=CA", "--category=Hairdressers & Beauty Salons", "--maxPages=2"]
+    volumes:
+      - ./.cache:/app/.cache
+    # If Strapi runs on host:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  
+
