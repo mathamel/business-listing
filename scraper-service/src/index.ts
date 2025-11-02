@@ -4,7 +4,7 @@ import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 import { scrapeYellowPages } from './providers/yellowpages.js';
 import { toStrapiPayload } from './normalize/normalizer.js';
-import { ensureCategory, upsertListing } from './strapi/client.js';
+import { ensureCategory, upsertListing, uploadExternalImage } from './strapi/client.js';
 import { logger } from './lib/logger.js';
 import { DedupeStore } from './dedupe/store.js';
 
@@ -16,11 +16,15 @@ const argv = await yargs(hideBin(process.argv))
   .option('category', { type: 'string', demandOption: true })
   .option('maxPages', { type: 'number', default: 1 })
   .option('browserFallback', { type: 'boolean', default: false })
+  .option('ignoreDedupe', { type: 'boolean', default: false })
+  .option('resetDedupe', { type: 'boolean', default: false })
+  .option('dedupePath', { type: 'string', default: '.cache/seen.yaml' })
+  .option('noUpload', { type: 'boolean', default: false })
   .parse();
 
 async function run() {
-  const store = new DedupeStore();
-  await store.init();
+  const store = new DedupeStore(String(argv.dedupePath));
+  await store.init(Boolean(argv.resetDedupe));
   let categoryId: number | undefined;
   try {
     categoryId = await ensureCategory(String(argv.category));
@@ -33,10 +37,19 @@ async function run() {
     for await (const page of scrapeYellowPages({ city: String(argv.city), state: argv.state as string | undefined, category: String(argv.category), maxPages: Number(argv.maxPages), useBrowser: Boolean(argv.browserFallback) })) {
       for (const item of page.items) {
         try {
-          const dedupeKey = store.key([item.title, item.phone || '', item.addressLine1 || '', item.city || '', item.website || '']);
-          if (store.has(dedupeKey)) { continue; }
+          const dedupeKey = store.key([
+            item.title || '', item.phone || '', item.addressLine1 || '', item.city || '', item.website || '', item.detailUrl || ''
+          ]);
+          if (!argv.ignoreDedupe && store.has(dedupeKey)) { continue; }
           const payload = toStrapiPayload(item, categoryId);
-          await upsertListing(payload);
+          // Upload external image instead of hotlinking
+          let featuredImageId: number | undefined;
+          if (!argv.noUpload && item.imageUrl && /^https?:\/\//i.test(item.imageUrl)) {
+            featuredImageId = await uploadExternalImage(item.imageUrl, payload.slug);
+          }
+          const createPayload = featuredImageId ? { ...payload, featuredImage: featuredImageId } : payload;
+          logger.debug({ slug: createPayload.slug }, 'upserting listing');
+          await upsertListing(createPayload);
           store.add(dedupeKey);
           count++;
         } catch (err: any) {

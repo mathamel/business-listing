@@ -2,6 +2,8 @@ import slugifyModule from 'slugify';
 const slugify = ((slugifyModule as any).default ?? slugifyModule) as (input: string, opts?: any) => string;
 import type { ProviderListing } from '../types.js';
 
+const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'http://localhost:3000';
+
 export function normalizePhone(raw?: string): string | undefined {
   if (!raw) return undefined;
   const digits = raw.replace(/\D+/g, '');
@@ -28,7 +30,7 @@ export function toStrapiPayload(item: ProviderListing, categoryId?: number) {
     postalCode: item.postalCode || null,
     country: item.country || null,
     ...(categoryId ? { category: categoryId } : {}),
-    imageUrl: item.imageUrl || null,
+    imageUrl: item.imageUrl || `${PUBLIC_SITE_URL}/salon-placeholder.svg`,
   };
 }
 

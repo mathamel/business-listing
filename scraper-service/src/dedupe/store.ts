@@ -15,8 +15,12 @@ export class DedupeStore {
     this.outPath = resolve(outPath);
   }
 
-  async init() {
+  async init(reset = false) {
     await ensureDirSync(dirname(this.outPath));
+    if (reset) {
+      try { await fs.unlink(this.outPath); } catch {}
+      this.seen.clear();
+    }
     try {
       const data = await fs.readFile(this.outPath, 'utf8');
       for (const line of data.split(/\r?\n/)) {
