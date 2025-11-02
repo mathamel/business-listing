@@ -31,6 +31,7 @@ async function getListingBySlug(slug: string) {
     "fields[11]": "country",
     "fields[12]": "phone",
     "fields[13]": "enableBooking",
+    "fields[14]": "imageUrl",
   });
   const data = await apiFetch<{ data: any[] }>(`/api/listings${q}`);
   return Array.isArray(data.data) ? data.data[0] : null;
@@ -56,7 +57,11 @@ export default async function ListingPage({ params }: { params: { slug: string }
   const services = (a.services?.data || a.services || []).map((s: any) => s.attributes?.name || s.name).filter(Boolean);
   const featuredImage = a.featuredImage?.data?.attributes || a.featuredImage;
   const imgUrl = featuredImage?.formats?.large?.url || featuredImage?.formats?.medium?.url || featuredImage?.url;
-  const absoluteImg = imgUrl ? (imgUrl.startsWith("http") ? imgUrl : `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337"}${imgUrl}`) : undefined;
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:1337";
+  const absoluteImg = imgUrl ? (imgUrl.startsWith("http") ? imgUrl : `${apiBase}${imgUrl}`) : undefined;
+  const rawImageUrl = a.imageUrl || undefined;
+  const fallbackImg = rawImageUrl ? (rawImageUrl.startsWith("http") ? rawImageUrl : `${siteBase}${rawImageUrl}`) : undefined;
+  const heroImg = absoluteImg || fallbackImg;
   const slug = a.slug || params.slug;
   const siteBase = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const shareUrl = `${siteBase}/listings/${encodeURIComponent(slug)}`;
@@ -128,9 +133,13 @@ export default async function ListingPage({ params }: { params: { slug: string }
               <ShareButton url={shareUrl} title={title} className="text-purple-600 hover:underline" />
             </div>
           </div>
-          {absoluteImg && (
+          {heroImg && (
             <div className="relative w-full h-56 md:h-72 mt-6 rounded-2xl overflow-hidden border border-black/5 shadow-sm">
-              <Image src={absoluteImg} alt={title} fill className="object-cover" priority={false} sizes="(max-width: 768px) 100vw, 800px" />
+              {heroImg.startsWith(apiBase) ? (
+                <Image src={heroImg} alt={title} fill className="object-cover" priority={false} sizes="(max-width: 768px) 100vw, 800px" />
+              ) : (
+                <img src={heroImg} alt={title} className="w-full h-full object-cover" />
+              )}
             </div>
           )}
         </section>
@@ -175,8 +184,8 @@ export default async function ListingPage({ params }: { params: { slug: string }
                   {a.website && (
                     <div className="flex items-center gap-2">
                       <GlobeAltIcon className="w-4 h-4 text-purple-600" />
-                      <a href={a.website} target="_blank" rel="noreferrer" className="text-purple-600 hover:underline break-all inline-flex items-center gap-1">
-                        {a.website}
+                      <a href={a.website} target="_blank" rel="noreferrer" className="text-purple-600 hover:underline inline-flex items-center gap-1">
+                        Website
                         <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
                       </a>
                     </div>

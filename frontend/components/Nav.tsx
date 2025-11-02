@@ -34,7 +34,7 @@ export default function Nav() {
       <Link href="/" aria-label="OliLii Hair and Beauty" className="flex items-center">
         <picture>
           <source srcSet="/logo-dark.svg" media="(prefers-color-scheme: dark)" />
-          <img src="/logo.svg" alt="OliLii" className="h-8 w-auto" />
+          <img src="/logo.svg" alt="OliLii" className="h-6 md:h-8 w-auto" />
         </picture>
       </Link>
         {/* Center search bar (hidden on homepage) */}
