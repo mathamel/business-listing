@@ -1,6 +1,6 @@
 // import type { Core } from '@strapi/strapi';
 
-import seed from "./seed";
+// import seed from "./seed";
 
 export default {
   /**
@@ -19,7 +19,8 @@ export default {
    * run jobs, or perform some special logic.
    */
   async bootstrap() {
-    if (process.env.SEED !== "true") return;
-    await seed();
+    // Seeding disabled - uncomment if needed
+    // if (process.env.SEED !== "true") return;
+    // await seed();
   },
 };

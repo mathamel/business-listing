@@ -1,4 +1,8 @@
-import slugify from "@sindresorhus/slugify";
+// Dynamic import for ESM module
+async function slugify(text: string): Promise<string> {
+  const { default: slugifyFn } = await import('@sindresorhus/slugify');
+  return slugifyFn(text);
+}
 
 export default {
     async create(ctx) {
@@ -31,7 +35,7 @@ export default {
       } = ctx.request.body || {};
       if (!title) return ctx.badRequest("Title is required");
   
-      const slug = slugify(String(title));
+      const slug = await slugify(String(title));
       const files = (ctx.request as any).files || {};
       let featuredImageId: number | undefined;
       if (files && files.featuredImage) {

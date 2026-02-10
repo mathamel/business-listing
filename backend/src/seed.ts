@@ -1,7 +1,11 @@
-import slugify from "@sindresorhus/slugify";
+// Dynamic import for ESM module
+async function slugify(text: string): Promise<string> {
+  const { default: slugifyFn } = await import('@sindresorhus/slugify');
+  return slugifyFn(text);
+}
 
 async function ensureCategory(name: string) {
-  const slug = slugify(name);
+  const slug = await slugify(name);
   const existing = await strapi.entityService.findMany("api::category.category", {
     filters: { slug },
     limit: 1,
@@ -13,7 +17,7 @@ async function ensureCategory(name: string) {
 }
 
 async function ensureTag(name: string) {
-  const slug = slugify(name);
+  const slug = await slugify(name);
   const existing = await strapi.entityService.findMany("api::tag.tag", {
     filters: { slug },
     limit: 1,
@@ -25,7 +29,7 @@ async function ensureTag(name: string) {
 }
 
 async function ensureBusinessType(name: string) {
-  const slug = slugify(name);
+  const slug = await slugify(name);
   const existing = await strapi.entityService.findMany("api::business-type.business-type", {
     filters: { slug },
     limit: 1,
@@ -35,7 +39,7 @@ async function ensureBusinessType(name: string) {
 }
 
 async function ensureService(name: string) {
-  const slug = slugify(name);
+  const slug = await slugify(name);
   const existing = await strapi.entityService.findMany("api::service.service", {
     filters: { slug },
     limit: 1,
@@ -50,7 +54,7 @@ async function ensureListing(
   title: string,
   opts: { summary?: string; categoryId?: ID; tagIds?: ID[]; featured?: boolean; imageUrl?: string }
 ) {
-  const slug = slugify(title);
+  const slug = await slugify(title);
   const existing = await strapi.entityService.findMany("api::listing.listing", {
     filters: { slug },
     limit: 1,
@@ -76,7 +80,7 @@ async function ensureListing(
 }
 
 async function ensurePost(title: string, excerpt?: string) {
-  const slug = slugify(title);
+  const slug = await slugify(title);
   const existing = await strapi.entityService.findMany("api::post.post", {
     filters: { slug },
     limit: 1,
